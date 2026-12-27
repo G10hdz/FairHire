@@ -59,6 +59,35 @@ describe("claude-analyzer API client", () => {
     expect(result.missingSkills).toHaveLength(2);
   });
 
+  it("accepts a zero fit score without retrying", async () => {
+    const result = { ...mockValidResponse, fitScore: 0 };
+    vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => result } as Response);
+
+    await expect(analyzeJobFitWithClaude(mockJobDescription, mockCvText)).resolves.toEqual(result);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { fitScore: "80" },
+    { fitScore: 101 },
+    { missingSkills: "TypeScript" },
+    { salaryNegotiationTips: [42] },
+    { fitSummary: {} },
+  ])("rejects malformed analysis fields %j", async (fields) => {
+    vi.useFakeTimers();
+    try {
+      vi.mocked(fetch).mockResolvedValue({
+        ok: true,
+        json: async () => ({ ...mockValidResponse, ...fields }),
+      } as Response);
+      const check = expect(analyzeJobFitWithClaude(mockJobDescription, mockCvText))
+        .rejects.toThrow("Invalid response format from API");
+      await Promise.all([check, vi.runAllTimersAsync()]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("throws error when API returns error status", async () => {
     const errorMessage = "API key not configured";
     vi.mocked(global.fetch).mockResolvedValue({
