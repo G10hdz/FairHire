@@ -158,13 +158,23 @@ const handler: Handler = async (event) => {
     return { statusCode: 405, body: "Method Not Allowed" };
   }
 
+  let input: Record<string, unknown>;
   try {
-    const { jobDescription, cvText, language = 'es' } = JSON.parse(event.body || "{}");
+    input = JSON.parse(event.body || "{}") ?? {};
+  } catch {
+    return { statusCode: 400, headers: cors, body: JSON.stringify({ error: "Invalid JSON" }) };
+  }
+
+  try {
+    const { jobDescription, cvText, language = 'es' } = input;
 
     // Validate language parameter
     const validLanguage = (language === 'es' || language === 'en') ? language : 'es';
 
-    if (!jobDescription || !cvText) {
+    if (
+      typeof jobDescription !== "string" || !jobDescription.trim() ||
+      typeof cvText !== "string" || !cvText.trim()
+    ) {
       return {
         statusCode: 400,
         headers: cors,

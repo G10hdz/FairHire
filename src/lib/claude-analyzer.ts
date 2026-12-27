@@ -10,6 +10,17 @@ export interface AnalysisResult {
   coverLetter: string;
 }
 
+function isAnalysisResult(value: unknown): value is AnalysisResult {
+  if (!value || typeof value !== 'object') return false;
+  const result = value as Partial<AnalysisResult>;
+  const isText = (item: unknown) => typeof item === 'string' && item.trim().length > 0;
+
+  return typeof result.fitScore === 'number' && result.fitScore >= 0 && result.fitScore <= 100 &&
+    isText(result.fitSummary) && isText(result.payGapContext) && isText(result.coverLetter) &&
+    Array.isArray(result.missingSkills) && result.missingSkills.every(isText) &&
+    Array.isArray(result.salaryNegotiationTips) && result.salaryNegotiationTips.every(isText);
+}
+
 /** Get user-provided API key from localStorage if set */
 function getUserApiKey(): string | null {
   return localStorage.getItem('fairhire-api-key');
@@ -46,10 +57,9 @@ export async function analyzeJobFitWithClaude(
       throw new Error(`API Error: ${response.status} - ${errorData}`);
     }
 
-    const result = await response.json();
+    const result: unknown = await response.json();
 
-    if (!result.fitScore || !result.fitSummary || !result.missingSkills ||
-        !result.payGapContext || !result.salaryNegotiationTips || !result.coverLetter) {
+    if (!isAnalysisResult(result)) {
       throw new Error('Invalid response format from API');
     }
 

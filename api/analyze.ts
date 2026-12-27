@@ -159,12 +159,15 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
 
   (async () => {
     try {
-      const { jobDescription, cvText, language = 'es' } = req.body || {};
+      const { jobDescription, cvText, language = 'es' }: Record<string, unknown> = req.body ?? {};
 
       // Validate language parameter
       const validLanguage = (language === 'es' || language === 'en') ? language : 'es';
 
-      if (!jobDescription || !cvText) {
+      if (
+        typeof jobDescription !== "string" || !jobDescription.trim() ||
+        typeof cvText !== "string" || !cvText.trim()
+      ) {
         return res.status(400).json({ error: "Missing jobDescription or cvText" });
       }
 
