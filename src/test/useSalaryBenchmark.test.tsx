@@ -13,11 +13,6 @@ const createTestQueryClient = () => {
     defaultOptions: {
       queries: {
         retry: false,
-        logger: {
-          log: console.log,
-          warn: console.warn,
-          error: () => {}, // Silence error logs in tests
-        },
       },
     },
   });

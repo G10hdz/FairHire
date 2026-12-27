@@ -1,4 +1,4 @@
-import type { Handler } from "@netlify/functions";
+import type { Handler } from "../handler";
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
 

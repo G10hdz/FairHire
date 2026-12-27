@@ -1,4 +1,4 @@
-import type { Handler } from "@netlify/functions";
+import type { Handler } from "../handler";
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
 
@@ -48,6 +48,7 @@ const MOCK_DATA = {
 };
 
 export interface BenchmarkData {
+  isMock?: boolean;
   fuente: string;
   trimestre: string;
   moneda: string;
@@ -123,12 +124,12 @@ function loadBenchmarkData(): BenchmarkData {
       return JSON.parse(fileContent) as BenchmarkData;
     } catch (error) {
       console.error("Error loading salary_benchmarks.json:", error);
-      return MOCK_DATA as unknown as BenchmarkData;
+      return MOCK_DATA;
     }
   }
   
   // Fallback to mock data
-  return MOCK_DATA as unknown as BenchmarkData;
+  return MOCK_DATA;
 }
 
 function extractSINCODivision(sincoCode: string): string {
@@ -181,7 +182,7 @@ const handler: Handler = async (event) => {
         es_nacional: true,
         es_cdmx: false,
         muestra_suficiente: true,
-        isMock: (data as any).isMock
+        isMock: data.isMock
       };
     } else {
       // Get data for specific occupation/division
@@ -192,7 +193,7 @@ const handler: Handler = async (event) => {
         // Check if CDMX-specific data is requested and available
         let salarioHombre = ocupacionData.hombre;
         let salarioMujer = ocupacionData.mujer;
-        let brechaPct = ocupacionData.brecha_pct;
+        const brechaPct = ocupacionData.brecha_pct;
 
         // If CDMX is requested and we have national data, we could apply a CDMX multiplier
         // For now, we use national occupation data with a note
@@ -216,7 +217,7 @@ const handler: Handler = async (event) => {
           es_nacional: !isCDMX,
           es_cdmx: isCDMX,
           muestra_suficiente: calculateSampleSufficient(division, data),
-          isMock: (data as any).isMock
+          isMock: data.isMock
         };
       } else {
         // No data for this specific division, return national with warning
@@ -231,7 +232,7 @@ const handler: Handler = async (event) => {
           es_nacional: true,
           es_cdmx: false,
           muestra_suficiente: false,
-          isMock: (data as any).isMock
+          isMock: data.isMock
         };
       }
     }

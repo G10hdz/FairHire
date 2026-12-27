@@ -22,8 +22,7 @@ describe("analyze (netlify) exige BYOK", () => {
 
   it("sin X-Anthropic-Key responde 401 y jamas toca la key del servidor", async () => {
     const res = await handler(
-      { httpMethod: "POST", headers: {}, body: VALID_BODY } as any,
-      {} as any,
+      { httpMethod: "POST", headers: {}, body: VALID_BODY },
     );
     expect(res?.statusCode).toBe(401);
     expect(fetch).not.toHaveBeenCalled();
@@ -31,8 +30,7 @@ describe("analyze (netlify) exige BYOK", () => {
 
   it("con X-Anthropic-Key llama a Anthropic con la key del usuario", async () => {
     const res = await handler(
-      { httpMethod: "POST", headers: { "x-anthropic-key": "sk-ant-user-key" }, body: VALID_BODY } as any,
-      {} as any,
+      { httpMethod: "POST", headers: { "x-anthropic-key": "sk-ant-user-key" }, body: VALID_BODY },
     );
     expect(res?.statusCode).toBe(200);
     const call = vi.mocked(fetch).mock.calls[0];
